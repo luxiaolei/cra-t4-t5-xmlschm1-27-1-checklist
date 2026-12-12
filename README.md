@@ -188,4 +188,4 @@ Raw `T4`, `T4A`, `T5`, and `T5018` files contain unmasked employee SINs, home ad
 
 Browser-local zero-upload preflight and validation tool:
 
-[https://audit.intellifin.org/canslip/](https://audit.intellifin.org/canslip/)
+[https://wisebase.si/canslip/](https://wisebase.si/canslip/)
