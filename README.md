@@ -1,4 +1,23 @@
-# CRA 2027 T619 + T4 / T4A / T5 / T5018 (`xmlschm1-27-1`) Engineering Checklist
+# CRA 2027 T619 + T4 / T4A / T5 / T5018 (`xmlschm1-27-1`) Engineering Checklist & Synthetic Test Fixtures
+
+> **Browser-local tool (0 bytes uploaded):** [https://wisebase.si/canslip/](https://wisebase.si/canslip/) — single-file diagnostics, repaired `xmlschm1-27-1` XML export, and SHA-256 report are permanently free; multi-client batch queue, field-level XML diffs, and SIN-redacted handoffs are CA$29/season.
+
+## Local Synthetic Fixtures & CLI Pre-Check (`0` External Dependencies)
+
+Reproduce the top CRA `xmlschm1-27-1` rejection triggers and `Code 73` review warnings locally with zero real SINs or client data:
+
+```bash
+node scripts/verify-cra-xml.mjs fixtures/
+```
+
+| Fixture File | Triggered Case | Expected Verdict |
+|---|---|---|
+| `fixtures/fail_t4a_box048_t619.xml` | Legacy `<trnmtr_nbr>`, empty `<init/>`, `0.00` optional `OTH_INFO`/`T4A_AMT`, `RZ` vs `RP` BN15, Box 048 summary mismatch, invalid SIN `046454286` | `FAIL` |
+| `fixtures/fail_t5_rz_dividend_amp.xml` | Unescaped `&` in `<BUS_NM>`, `0.00` optional `<actl_dvnd_amt>`, `RP` vs `RZ` BN15, Box 24 eligible dividend mismatch | `FAIL` |
+| `fixtures/warn_t5_code73_amend.xml` | Valid `xmlschm1-27-1` structure with `<rpt_tcd>A</rpt_tcd>` (`CRA Code 73` review guard: verify accepted Original `O` receipt before submitting) | `WARN` |
+| `fixtures/pass_t4a_box048_clean.xml` | Repaired `T4A` submission (`bn15` T619, stripped empty/zero tags, `BigInt` Box 048 match) | `PASS` |
+| `fixtures/pass_t4_clean.xml` | Clean `T4` submission with Box 45 dental codes and `BigInt` cent tie-out | `PASS` |
+
 
 Technical schema reference and pre-flight validation checklist for Canada Revenue Agency (CRA) Internet File Transfer (IFT) submissions under **`xmlschm1-27-1`** for Tax Year 2026 information returns filed in 2027.
 
@@ -179,6 +198,7 @@ Required nodes: `<T5018Slip>` (`RCPNT_NM` or `CORP_PTNRP_NM`, `sin` [use `000000
 - [ ] **3. XML entity escaping (`& < > " '`) and UTF-8 code-point truncation:** Canadian business names frequently contain `&` (such as `A & B Ltd.`) and French accented characters (`É`, `ç`, `à`). Truncate strings by Unicode code point to XSD field limits (`snm <= 20`, `l1_nm <= 30`) before escaping `& < > " '` to `&amp; &lt; &gt; &quot; &apos;`, preventing mid-entity truncation and `CP1252` encoding failures.
 - [ ] **4. Unformatted fixed two-decimal amounts:** Strip `$`, thousand-separator commas, spaces, and French decimal commas (`1 234,50` -> `1234.50`), reject negative values, serialize strictly as `^\d+\.\d{2}$`, and verify max digit lengths (`11` chars for slip boxes, `13` to `15` chars for summary totals).
 - [ ] **5. 2027 required boxes and individual vs entity mutual-exclusion locks:** Block `T4` slips missing Box 45 dental coverage (`1..5`) or carrying out-of-range Code 96 values; block `T4A` / `T5` / `T5018` slips outputting both `<RCPNT_NM>` and `<CORP_PTNRP_NM>` / `<BUS_NM>`; block submissions mixing `Original (O)` and `Amended (A)` slips in the same file.
+- [ ] **6. CRA Code 73 (`No original return to amend`) review guard:** When submitting `Amended (A)` returns (especially T5/T4A), Code 73 triggers a CRA review rather than a schema rejection. Verify the Original (`O`) confirmation receipt for the exact same `BN15`, form type, and tax year — never flip `rpt_tcd` from `A` back to `O` as a workaround.
 
 ---
 

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Submission xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <T619>
+    <TransmitterAccountNumber><bn15>123456782RP0001</bn15></TransmitterAccountNumber>
+    <sbmt_ref_id>T4AOK01</sbmt_ref_id>
+    <summ_cnt>1</summ_cnt>
+    <lang_cd>E</lang_cd>
+    <TransmitterName><l1_nm>Northstar Advisory Inc.</l1_nm></TransmitterName>
+    <TransmitterCountryCode>CAN</TransmitterCountryCode>
+    <CNTC><cntc_nm>Nadia Roy</cntc_nm><cntc_area_cd>514</cntc_area_cd><cntc_phn_nbr>555-0148</cntc_phn_nbr></CNTC>
+  </T619>
+  <Return>
+    <T4A>
+      <T4ASlip>
+        <RCPNT_NM><snm>Gagnon</snm><gvn_nm>Luc</gvn_nm></RCPNT_NM>
+        <sin>440968592</sin>
+        <bn>123456782RP0001</bn>
+        <rpt_tcd>O</rpt_tcd>
+        <T4A_AMT><fee_or_oth_srvc_amt>18450.25</fee_or_oth_srvc_amt></T4A_AMT>
+      </T4ASlip>
+      <T4ASlip>
+        <RCPNT_NM><snm>Patel</snm><gvn_nm>Meera</gvn_nm></RCPNT_NM>
+        <sin>130692544</sin>
+        <bn>123456782RP0001</bn>
+        <rpt_tcd>O</rpt_tcd>
+        <T4A_AMT><fee_or_oth_srvc_amt>9200.00</fee_or_oth_srvc_amt></T4A_AMT>
+      </T4ASlip>
+      <T4ASummary>
+        <bn>123456782RP0001</bn>
+        <PAYR_NM><l1_nm>Northstar Advisory Inc.</l1_nm></PAYR_NM>
+        <PAYR_ADDR><addr_l1_txt>200 Peel St</addr_l1_txt><cty_nm>Montreal</cty_nm><prov_cd>QC</prov_cd><cntry_cd>CAN</cntry_cd><pstl_cd>H3B2T6</pstl_cd></PAYR_ADDR>
+        <CNTC><cntc_nm>Nadia Roy</cntc_nm><cntc_area_cd>514</cntc_area_cd><cntc_phn_nbr>555-0148</cntc_phn_nbr></CNTC>
+        <tx_yr>2026</tx_yr>
+        <slp_cnt>2</slp_cnt>
+        <rpt_tcd>O</rpt_tcd>
+        <T4A_TAMT><tot_fee_or_oth_srvc_amt>27650.25</tot_fee_or_oth_srvc_amt></T4A_TAMT>
+      </T4ASummary>
+    </T4A>
+  </Return>
+</Submission>

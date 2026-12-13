@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Submission xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <T619>
+    <TransmitterAccountNumber><bn15>123456782RZ0001</bn15></TransmitterAccountNumber>
+    <sbmt_ref_id>T5-2027-01</sbmt_ref_id>
+    <summ_cnt>1</summ_cnt>
+    <lang_cd>E</lang_cd>
+    <TransmitterName><l1_nm>St Lawrence Holdings</l1_nm></TransmitterName>
+    <TransmitterCountryCode>CAN</TransmitterCountryCode>
+    <CNTC><cntc_nm>Claire Tremblay</cntc_nm><cntc_area_cd>416</cntc_area_cd><cntc_phn_nbr>555-0192</cntc_phn_nbr></CNTC>
+  </T619>
+  <Return>
+    <T5>
+      <T5Slip>
+        <BUS_NM><l1_nm>Maple & Cedar Imports Ltd.</l1_nm></BUS_NM>
+        <sin>000000000</sin>
+        <slp_rcpnt_bn>123456782RC0001</slp_rcpnt_bn>
+        <bn>123456782RP0001</bn>
+        <rcpnt_tcd>3</rcpnt_tcd>
+        <rpt_tcd>O</rpt_tcd>
+        <T5_AMT><elig_dvnd_amt>12000.00</elig_dvnd_amt><tx_elig_dvnd_amt>16560.00</tx_elig_dvnd_amt><elig_dvnd_tx_cr_amt>2487.31</elig_dvnd_tx_cr_amt><actl_dvnd_amt>0.00</actl_dvnd_amt></T5_AMT>
+      </T5Slip>
+      <T5Summary>
+        <bn>123456782RP0001</bn>
+        <FILR_NM><l1_nm>St Lawrence Holdings</l1_nm></FILR_NM>
+        <FILR_ADDR><addr_l1_txt>50 Bay St</addr_l1_txt><cty_nm>Toronto</cty_nm><prov_cd>ON</prov_cd><cntry_cd>CAN</cntry_cd><pstl_cd>M5J2S1</pstl_cd></FILR_ADDR>
+        <CNTC><cntc_nm>Claire Tremblay</cntc_nm><cntc_area_cd>416</cntc_area_cd><cntc_phn_nbr>555-0192</cntc_phn_nbr></CNTC>
+        <tx_yr>2026</tx_yr>
+        <slp_cnt>1</slp_cnt>
+        <rpt_tcd>O</rpt_tcd>
+        <T5_TAMT><tot_elig_dvnd_amt>11900.00</tot_elig_dvnd_amt><tot_tx_elig_dvnd_amt>16560.00</tot_tx_elig_dvnd_amt><tot_elig_dvnd_tx_cr_amt>2487.31</tot_elig_dvnd_tx_cr_amt></T5_TAMT>
+      </T5Summary>
+    </T5>
+  </Return>
+</Submission>
