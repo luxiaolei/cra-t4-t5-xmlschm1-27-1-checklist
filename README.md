@@ -18,6 +18,18 @@ node scripts/verify-cra-xml.mjs fixtures/
 | `fixtures/pass_t4a_box048_clean.xml` | Repaired `T4A` submission (`bn15` T619, stripped empty/zero tags, `BigInt` Box 048 match) | `PASS` |
 | `fixtures/pass_t4_clean.xml` | Clean `T4` submission with Box 45 dental codes and `BigInt` cent tie-out | `PASS` |
 
+### Fixture B: CRA IFT Submission Filing Report CSV (`319 / 322 / 25 / 324` Retry Filter)
+
+Reconcile a mixed-status CRA Submission Filing Report CSV without re-uploading already-accepted returns (`T619 <summ_cnt>` counts rejected returns only, never individual slips):
+
+```bash
+node scripts/filter-rejected-ift.mjs fixtures/sample_ift_submission_report.csv
+```
+
+- `Accepted` rows (`2` returns) -> leave out of the retry `.xml`
+- `Rejected` row (`555000111RP0001`, T5, `12` slips) -> rebuild ONLY this return with `15`-char `RZ` account (`319`) and `rpt_tcd=O` (`322`), setting `<summ_cnt>1</summ_cnt>` and `<slp_cnt>12</slp_cnt>` (`324`)
+
+
 
 Technical schema reference and pre-flight validation checklist for Canada Revenue Agency (CRA) Internet File Transfer (IFT) submissions under **`xmlschm1-27-1`** for Tax Year 2026 information returns filed in 2027.
 

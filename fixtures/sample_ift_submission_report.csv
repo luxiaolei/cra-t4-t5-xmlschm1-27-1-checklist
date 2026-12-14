@@ -1,0 +1,4 @@
+submission_number,filer_account,return_type,tax_year,summary_seq,status,error_codes,slp_cnt,notes
+IFT2027000101,123456789RP0001,T4,2026,1,Accepted,,14,Do not resubmit in retry XML
+IFT2027000101,987654321RP0001,T4,2026,2,Accepted,,8,Do not resubmit in retry XML
+IFT2027000101,555000111RP0001,T5,2026,3,Rejected,"319;322;25;324",12,T5 filer used RP instead of RZ and rpt_tcd=A on rejected original
