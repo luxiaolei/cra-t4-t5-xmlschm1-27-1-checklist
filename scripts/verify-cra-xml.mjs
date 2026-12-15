@@ -12,6 +12,7 @@ const PAIRS = {
   T4A: [["fee_or_oth_srvc_amt", "tot_fee_or_oth_srvc_amt"]],
   T5: [
     ["actl_dvnd_amt", "tot_actl_dvnd_amt"],
+    ["cdn_int_amt", "tot_cdn_int_amt"],
     ["elig_dvnd_amt", "tot_elig_dvnd_amt"],
     ["tx_elig_dvnd_amt", "tot_tx_elig_dvnd_amt"],
     ["elig_dvnd_tx_cr_amt", "tot_elig_dvnd_tx_cr_amt"],
@@ -72,6 +73,25 @@ function checkXml(filePath) {
         const decl = toCents(sumMatch[1]);
         if (decl !== null && slipSum !== decl) errors.push(`RECONCILE_MISMATCH:${tTag}`);
       }
+    }
+
+    const retBlocks = xml.match(/<Return\b[\s\S]*?<\/Return>/g) || [];
+    const summCntMatch = xml.match(/<summ_cnt>(\d+)<\/summ_cnt>/);
+    if (summCntMatch && Number(summCntMatch[1]) !== retBlocks.length) {
+      errors.push(`T619_SUMM_CNT_MISMATCH:${summCntMatch[1]}!=${retBlocks.length}`);
+    }
+    const slips = xml.match(new RegExp(`<${ft}Slip\\b[\\s\\S]*?<\\/${ft}Slip>`, "g")) || [];
+    const slpCntMatch = xml.match(/<slp_cnt>(\d+)<\/slp_cnt>/);
+    if (slpCntMatch && Number(slpCntMatch[1]) !== slips.length) {
+      errors.push(`ERR_SLIP_CNT:${slpCntMatch[1]}!=${slips.length}`);
+    }
+    const sumInner = (xml.match(new RegExp(`<${ft}Summary\\b[^>]*>([\\s\\S]*?)<\\/${ft}Summary>`)) || [])[1] || "";
+    const sumRpt = (sumInner.match(/<rpt_tcd>([A-Z])<\/rpt_tcd>/) || [])[1];
+    if (ft === "T5" && slips.some((s) => /<rpt_tcd>C<\/rpt_tcd>/.test(s))) {
+      if (sumRpt && sumRpt !== "A" && sumRpt !== "C") {
+        errors.push(`T5_CANCEL_SUMMARY_RPT_TCD_INVALID:${sumRpt}`);
+      }
+      warnings.push("T5_161_CANCEL_SUMMARY_CHECK");
     }
   }
 

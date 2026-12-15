@@ -29,6 +29,22 @@ node scripts/filter-rejected-ift.mjs fixtures/sample_ift_submission_report.csv
 - `Accepted` rows (`2` returns) -> leave out of the retry `.xml`
 - `Rejected` row (`555000111RP0001`, T5, `12` slips) -> rebuild ONLY this return with `15`-char `RZ` account (`319`) and `rpt_tcd=O` (`322`), setting `<summ_cnt>1</summ_cnt>` and `<slp_cnt>12</slp_cnt>` (`324`)
 
+### Fixture C: 4 Broken T5 XML Files That Pass CRA's Official 2027 XSD (`xmllint --schema T619_T5.xsd`)
+
+Official CRA XSD only validates XML tag structure. All four broken files in `fixtures/t5_xsd_bypass_proof/` pass `xmllint --noout --schema "SchemasEFV-Published - 2027/T619_T5.xsd"` cleanly yet fail CRA filing rules locally:
+
+```bash
+node scripts/verify-cra-xml.mjs fixtures/t5_xsd_bypass_proof/
+```
+
+| File | Synthetic Mutation | CRA `T619_T5.xsd` | `verify-cra-xml.mjs` / CanSlip |
+|---|---|---|---|
+| `fixtures/t5_xsd_bypass_proof/control.xml` | Clean baseline T5 return (`500.00` Box 13) | `PASS` | `PASS` |
+| `fixtures/t5_xsd_bypass_proof/amt.xml` | Box 13 `<tot_cdn_int_amt>` `500.00` -> `900.00` | `PASS` | `FAIL` (`RECONCILE_MISMATCH:tot_cdn_int_amt`) |
+| `fixtures/t5_xsd_bypass_proof/slips.xml` | `<slp_cnt>` `1` -> `2` | `PASS` | `FAIL` (`ERR_SLIP_CNT:2!=1`) |
+| `fixtures/t5_xsd_bypass_proof/summ.xml` | `<T619><summ_cnt>` `1` -> `2` | `PASS` | `FAIL` (`T619_SUMM_CNT_MISMATCH:2!=1`) |
+| `fixtures/t5_xsd_bypass_proof/status.xml` | Slip `<rpt_tcd>` `O` -> `C` while `<T5Summary>` remains `O` | `PASS` | `FAIL` (`T5_CANCEL_SUMMARY_RPT_TCD_INVALID:O` + `WARN T5_161_CANCEL_SUMMARY_CHECK`) |
+
 
 
 Technical schema reference and pre-flight validation checklist for Canada Revenue Agency (CRA) Internet File Transfer (IFT) submissions under **`xmlschm1-27-1`** for Tax Year 2026 information returns filed in 2027.
