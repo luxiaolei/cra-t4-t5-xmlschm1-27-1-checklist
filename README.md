@@ -1,6 +1,11 @@
 # CRA 2027 T619 + T4 / T4A / T5 / T5018 (`xmlschm1-27-1`) Engineering Checklist & Synthetic Test Fixtures
 
-> **Browser-local tool (0 bytes uploaded):** [https://wisebase.si/canslip/](https://wisebase.si/canslip/) — single-file diagnostics, repaired `xmlschm1-27-1` XML export, and SHA-256 report are permanently free; multi-client batch queue, field-level XML diffs, and SIN-redacted handoffs are CA$29/season.
+> **Browser-local tool (0 bytes uploaded):** [https://wisebase.si/canslip/](https://wisebase.si/canslip/) — single-file diagnostics, repaired `xmlschm1-27-1` XML export, and SHA-256 report stay free; paid tiers (14-day full refund):
+| Tier | Included | Price & Checkout |
+|---|---|---|
+| **Solo Season Pass** | Multi-client batch queue, field-level diffs, SIN-redacted handoffs (3 seats) | [CA$29 / season](https://wisebase.si/canslip/checkout/?tier=season) |
+| **CPA Multi-BN Season** | Unlimited BNs, firm batch audit & SIN-masked SHA-256 handoff | [US$149 / season](https://wisebase.si/canslip/checkout/?tier=firm) |
+| **Legacy-CSV Remediation** | Async CSV to `xmlschm1-27-1` fix (synthetic or SIN-redacted sample only) | [US$590 / engagement](https://wisebase.si/canslip/checkout/?tier=remediation) |
 
 ## Local Synthetic Fixtures & CLI Pre-Check (`0` External Dependencies)
 
