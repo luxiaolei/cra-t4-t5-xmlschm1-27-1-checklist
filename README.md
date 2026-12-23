@@ -1,20 +1,24 @@
 # CRA 2027V2 (`xmlschm1-27-1`) T619 + T4 / T4A / T5 / T5008 / T5018 Checklist & Fixtures
 
-> **Browser-local tool (0 bytes uploaded):** [https://wisebase.si/canslip/](https://wisebase.si/canslip/) — single-file diagnostics, repaired `xmlschm1-27-1` (`T4/T4A/T5/T5008 2027V2/T5018`) XML export, and SHA-256 report stay free; paid tiers (14-day full refund):
-| Tier | Included | Price & Checkout |
-|---|---|---|
-| **Single-Season Solo Pass** | Batch exports, field diffs & SIN-masked handoffs (`1` preparer, up to `3` workstations) | [CA$29 / season](https://wisebase.si/canslip/checkout/?tier=season) |
-| **CPA Multi-BN Season** | Unlimited BNs, firm batch audit, diff CSV & SIN-masked SHA-256 handoff (`T5008 2027V2` included) | [US$149 / season](https://wisebase.si/canslip/checkout/?tier=firm) |
-| **Cross-Border CPA Firm Pack** | CanSlip `2027V2` (`T4/T4A/T5/T5008/T5018`) + IBKR ZeroTax Wasm multi-account ACB & FBAR templates | [US$299 / firm](https://wisebase.si/canslip/checkout/?tier=crossborder) |
-| **Async Legacy-CSV Remediation** | Async legacy CSV to `xmlschm1-27-1` mapping & audit (synthetic or SIN-redacted sample only) | [US$590 / engagement](https://wisebase.si/canslip/checkout/?tier=remediation) |
+> **Browser-local tool (0 bytes uploaded):** [https://wisebase.si/canslip/](https://wisebase.si/canslip/) — single-file diagnostics, repaired `xmlschm1-27-1` (`T4/T4A/T5/T5008 2027V2/T5018`) XML export, and SHA-256 report stay free.
 
 ## Local Synthetic Fixtures & CLI Pre-Check (`0` External Dependencies)
 
-Reproduce the top CRA `xmlschm1-27-1` rejection triggers and `Code 73` review warnings locally with zero real SINs or client data:
+Requires Node.js `>= 20` (zero `npm` dependencies). Reproduce the top CRA `xmlschm1-27-1` rejection triggers and `Code 73` review warnings locally with zero real SINs or client data:
 
 ```bash
+git clone https://github.com/luxiaolei/cra-t4-t5-xmlschm1-27-1-checklist.git && cd cra-t4-t5-xmlschm1-27-1-checklist
+
+# Scan mixed pass/warn/fail synthetic demo fixtures (exits 0 by default)
 node scripts/verify-cra-xml.mjs fixtures/
+
+# Single-file or CI strict mode (exits 1 when any FAIL is detected)
+node scripts/verify-cra-xml.mjs fixtures/fail_t4a_box048_t619.xml
+node scripts/verify-cra-xml.mjs fixtures/pass_t4_clean.xml
+node scripts/verify-cra-xml.mjs --strict fixtures/
 ```
+
+> **Scope & exit codes:** `scripts/verify-cra-xml.mjs` is a lightweight synthetic-fixture pre-check (exit `0` when all checked files pass or when scanning a mixed demo directory without `--strict`; exit `1` when a single file or `--strict` run finds `FAIL`). Full `T5018` field reconciliation, `BN15` Luhn Mod-10 check digits, `T5008 Box 20` ACB/ISO-4217 guards, CSV-to-XML conversion, and non-destructive repair run browser-locally in [CanSlip](https://wisebase.si/canslip/).
 
 | Fixture File | Triggered Case | Expected Verdict |
 |---|---|---|
@@ -84,6 +88,17 @@ Any filer submitting more than **5 slips** (`>= 6` returns) of a single return t
 Additional CRA assessments under the Income Tax Act:
 - **Late filing (`ITA s. 162(7)`)**: `$100 CAD` flat for 1 to 5 slips; `$5/day` to `$75/day` (up to 100 days) for larger batches, capped between `$500` and `$7,500 CAD`.
 - **Missing or invalid SIN / BN (`ITA s. 162(5)`)**: `$100 CAD` per failure when reasonable effort to obtain the identifier is not documented.
+
+### Browser-Local Tooling & Paid Firm Passes (Optional)
+
+Single-file checks, repaired `xmlschm1-27-1` XML export, and SHA-256 reports remain free at [wisebase.si/canslip/](https://wisebase.si/canslip/) (14-day full refund on paid passes):
+
+| Tier | Included | Price & Checkout |
+|---|---|---|
+| **Single-Season Solo Pass** | Batch exports, field diffs & SIN-masked handoffs (`1` preparer, up to `3` workstations) | [CA$29 / season](https://wisebase.si/canslip/checkout/?tier=season) |
+| **CPA Multi-BN Season** | Unlimited BNs, firm batch audit, diff CSV & SIN-masked SHA-256 handoff (`T5008 2027V2` included) | [US$149 / season](https://wisebase.si/canslip/checkout/?tier=firm) |
+| **Cross-Border CPA Firm Pack** | CanSlip `2027V2` (`T4/T4A/T5/T5008/T5018`) + IBKR ZeroTax Wasm multi-account ACB & FBAR templates | [US$299 / firm](https://wisebase.si/canslip/checkout/?tier=crossborder) |
+| **Async Legacy-CSV Remediation** | Async legacy CSV to `xmlschm1-27-1` mapping & audit (synthetic or SIN-redacted sample only) | [US$590 / engagement](https://wisebase.si/canslip/checkout/?tier=remediation) |
 
 ---
 
@@ -225,7 +240,7 @@ Required nodes: `<T5018Slip>` (`RCPNT_NM` or `CORP_PTNRP_NM`, `sin` [use `000000
 
 ---
 
-## 5. Five Breaking `xmlschm1-27-1` Changes (vs `1-26-3`)
+## 5. Six Breaking `xmlschm1-27-1` Changes (vs `1-26-3`)
 
 - [ ] **1. Required `T619` `sbmt_ref_id` / `lang_cd` and removal of legacy `trnmtr_nbr`:** Legacy tags `<trnmtr_nbr>MM######</trnmtr_nbr>`, `<trnmtr_tcd>`, and `<TRNMTR_ADDR>` are removed from the XSD; leaving them in the XML triggers immediate batch rejection. Migrate to `<TransmitterAccountNumber><bn15>` or `<TransmitterRepID><RepID>`, supply an 8-character alphanumeric `<sbmt_ref_id>` (bound to 2027 IFT confirmation emails), and set `<lang_cd>` (`E` or `F`).
 - [ ] **2. Mandatory omission of zero-value and empty optional tags:** Blank nodes (such as `<addr_l2_txt></addr_l2_txt>` or `<init/>`) and optional monetary fields set to `0.00` cause gateway rejections. Strip empty strings and `0n` optional amount tags recursively during serialization, retaining only `minOccurs="1"` elements.

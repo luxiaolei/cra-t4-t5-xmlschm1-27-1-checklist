@@ -101,13 +101,23 @@ function checkXml(filePath) {
   return { errors, warnings };
 }
 
-const target = resolve(process.argv[2] || "fixtures");
-const files = statSync(target).isDirectory()
+const cliArgs = process.argv.slice(2);
+const strict = cliArgs.includes("--strict");
+const positional = cliArgs.filter((a) => !a.startsWith("-"));
+const target = resolve(positional[0] || "fixtures");
+const isDir = statSync(target).isDirectory();
+const files = isDir
   ? readdirSync(target).filter((f) => f.endsWith(".xml")).sort().map((f) => join(target, f))
   : [target];
 
+let failCount = 0;
 for (const f of files) {
   const res = checkXml(f);
+  if (res.errors.length) failCount += 1;
   const status = res.errors.length ? "FAIL" : res.warnings.length ? "WARN" : "PASS";
   console.log(`${status} | ${f.split("/").pop()} | errors=${JSON.stringify(res.errors)} | warnings=${JSON.stringify(res.warnings)}`);
+}
+
+if (failCount > 0 && (!isDir || strict)) {
+  process.exit(1);
 }
