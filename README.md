@@ -1,11 +1,12 @@
-# CRA 2027 T619 + T4 / T4A / T5 / T5018 (`xmlschm1-27-1`) Engineering Checklist & Synthetic Test Fixtures
+# CRA 2027V2 (`xmlschm1-27-1`) T619 + T4 / T4A / T5 / T5008 / T5018 Checklist & Fixtures
 
-> **Browser-local tool (0 bytes uploaded):** [https://wisebase.si/canslip/](https://wisebase.si/canslip/) — single-file diagnostics, repaired `xmlschm1-27-1` XML export, and SHA-256 report stay free; paid tiers (14-day full refund):
+> **Browser-local tool (0 bytes uploaded):** [https://wisebase.si/canslip/](https://wisebase.si/canslip/) — single-file diagnostics, repaired `xmlschm1-27-1` (`T4/T4A/T5/T5008 2027V2/T5018`) XML export, and SHA-256 report stay free; paid tiers (14-day full refund):
 | Tier | Included | Price & Checkout |
 |---|---|---|
-| **Solo Season Pass** | Multi-client batch queue, field-level diffs, SIN-redacted handoffs (3 seats) | [CA$29 / season](https://wisebase.si/canslip/checkout/?tier=season) |
-| **CPA Multi-BN Season** | Unlimited BNs, firm batch audit & SIN-masked SHA-256 handoff | [US$149 / season](https://wisebase.si/canslip/checkout/?tier=firm) |
-| **Legacy-CSV Remediation** | Async CSV to `xmlschm1-27-1` fix (synthetic or SIN-redacted sample only) | [US$590 / engagement](https://wisebase.si/canslip/checkout/?tier=remediation) |
+| **Single-Season Solo Pass** | Batch exports, field diffs & SIN-masked handoffs (`1` preparer, up to `3` workstations) | [CA$29 / season](https://wisebase.si/canslip/checkout/?tier=season) |
+| **CPA Multi-BN Season** | Unlimited BNs, firm batch audit, diff CSV & SIN-masked SHA-256 handoff (`T5008 2027V2` included) | [US$149 / season](https://wisebase.si/canslip/checkout/?tier=firm) |
+| **Cross-Border CPA Firm Pack** | CanSlip `2027V2` (`T4/T4A/T5/T5008/T5018`) + IBKR ZeroTax Wasm multi-account ACB & FBAR templates | [US$299 / firm](https://wisebase.si/canslip/checkout/?tier=crossborder) |
+| **Async Legacy-CSV Remediation** | Async legacy CSV to `xmlschm1-27-1` mapping & audit (synthetic or SIN-redacted sample only) | [US$590 / engagement](https://wisebase.si/canslip/checkout/?tier=remediation) |
 
 ## Local Synthetic Fixtures & CLI Pre-Check (`0` External Dependencies)
 
