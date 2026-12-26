@@ -1,144 +1,98 @@
-# CRA 2027V2 (`xmlschm1-27-1`) T619 + T4 / T4A / T5 / T5008 / T5018 Checklist & Fixtures
+# CRA XML preflight checklist and synthetic fixtures · `xmlschm1-27-1`
 
-> **Browser-local tool (0 bytes uploaded):** [https://wisebase.si/canslip/](https://wisebase.si/canslip/) — single-file diagnostics, repaired `xmlschm1-27-1` (`T4/T4A/T5/T5008 2027V2/T5018`) XML export, and SHA-256 report stay free.
+Check selected T619, T4, T4A, T5 and T5018 totals locally with Node.js 20+. This repository includes synthetic examples and a small CLI. No installation or account is needed. **Never file the fixtures.**
 
-## Local Synthetic Fixtures & CLI Pre-Check (`0` External Dependencies)
+## Quick start
 
-Requires Node.js `>= 20` (zero `npm` dependencies). Reproduce the top CRA `xmlschm1-27-1` rejection triggers and `Code 73` review warnings locally with zero real SINs or client data:
-
-```bash
-git clone https://github.com/luxiaolei/cra-t4-t5-xmlschm1-27-1-checklist.git && cd cra-t4-t5-xmlschm1-27-1-checklist
-
-# Scan mixed pass/warn/fail synthetic demo fixtures (exits 0 by default)
+```sh
+git clone https://github.com/luxiaolei/cra-t4-t5-xmlschm1-27-1-checklist.git
+cd cra-t4-t5-xmlschm1-27-1-checklist
+node --test --test-reporter=spec
 node scripts/verify-cra-xml.mjs fixtures/
-
-# Single-file or CI strict mode (exits 1 when any FAIL is detected)
-node scripts/verify-cra-xml.mjs fixtures/fail_t4a_box048_t619.xml
 node scripts/verify-cra-xml.mjs fixtures/pass_t4_clean.xml
+```
+
+The first scan prints two FAIL, two PASS and one WARN. Directory mode is for exploring examples. It checks only XML files directly inside the named directory, in filename order.
+
+| Mode | Exit 0 | Exit 1 | Exit 2 |
+|---|---|---|---|
+| Single XML file | PASS or WARN | FAIL | Usage, read or UTF-8 error |
+| Directory | Scan completed, including any FAIL | — | Invalid input or no XML files |
+| Directory with `--strict` | PASS or WARN only | Any FAIL | Invalid input or no XML files |
+
+Run these **individually** to see the two exit-1 paths.
+
+```sh
+node scripts/verify-cra-xml.mjs fixtures/fail_t4a_box048_t619.xml
 node scripts/verify-cra-xml.mjs --strict fixtures/
 ```
 
-> **Scope & exit codes:** `scripts/verify-cra-xml.mjs` is a lightweight synthetic-fixture pre-check (exit `0` when all checked files pass or when scanning a mixed demo directory without `--strict`; exit `1` when a single file or `--strict` run finds `FAIL`). Full `T5018` field reconciliation, `BN15` Luhn Mod-10 check digits, `T5008 Box 20` ACB/ISO-4217 guards, CSV-to-XML conversion, and non-destructive repair run browser-locally in [CanSlip](https://wisebase.si/canslip/).
+The CLI recognizes the simple unprefixed tags and envelope used here. It checks selected fields and amounts, skips many filing rules and has no schema engine or filing connection. Keep client data and identifying filenames out of shared logs. The CLI prints basenames and error codes.
 
-| Fixture File | Triggered Case | Expected Verdict |
+### Fixture A · Slip and summary checks
+
+| File in `fixtures/` | What to look for | Verdict |
 |---|---|---|
-| `fixtures/fail_t4a_box048_t619.xml` | Legacy `<trnmtr_nbr>`, empty `<init/>`, `0.00` optional `OTH_INFO`/`T4A_AMT`, `RZ` vs `RP` BN15, Box 048 summary mismatch, invalid SIN `046454286` | `FAIL` |
-| `fixtures/fail_t5_rz_dividend_amp.xml` | Unescaped `&` in `<BUS_NM>`, `0.00` optional `<actl_dvnd_amt>`, `RP` vs `RZ` BN15, Box 24 eligible dividend mismatch | `FAIL` |
-| `fixtures/warn_t5_code73_amend.xml` | Valid `xmlschm1-27-1` structure with `<rpt_tcd>A</rpt_tcd>` (`CRA Code 73` review guard: verify accepted Original `O` receipt before submitting) | `WARN` |
-| `fixtures/pass_t4a_box048_clean.xml` | Repaired `T4A` submission (`bn15` T619, stripped empty/zero tags, `BigInt` Box 048 match) | `PASS` |
-| `fixtures/pass_t4_clean.xml` | Clean `T4` submission with Box 45 dental codes and `BigInt` cent tie-out | `PASS` |
+| `fail_t4a_box048_t619.xml` | Legacy transmitter field, empty tag, optional zero amounts, account type, SIN and Box 048 total | FAIL |
+| `fail_t5_rz_dividend_amp.xml` | Unescaped ampersand, account type, optional zero and Box 24 total | FAIL |
+| `pass_t4_clean.xml` | Two T4 slips and four exact cent totals | PASS |
+| `pass_t4a_box048_clean.xml` | Two service amounts matching the Box 048 summary | PASS |
+| `warn_t5_code73_amend.xml` | Amendment flag. Review the original receipt. The CLI cannot query CRA history. | WARN |
 
-### Fixture B: CRA IFT Submission Filing Report CSV (`319 / 322 / 25 / 324` Retry Filter)
+### Fixture B · Rejected returns in a synthetic filing report
 
-Reconcile a mixed-status CRA Submission Filing Report CSV without re-uploading already-accepted returns (`T619 <summ_cnt>` counts rejected returns only, never individual slips):
-
-```bash
+```sh
 node scripts/filter-rejected-ift.mjs fixtures/sample_ift_submission_report.csv
 ```
 
-- `Accepted` rows (`2` returns) -> leave out of the retry `.xml`
-- `Rejected` row (`555000111RP0001`, T5, `12` slips) -> rebuild ONLY this return with `15`-char `RZ` account (`319`) and `rpt_tcd=O` (`322`), setting `<summ_cnt>1</summ_cnt>` and `<slp_cnt>12</slp_cnt>` (`324`)
+The sample has two accepted T4 rows and one rejected T5 row with 12 slips. Only line 4 is marked for review, with codes 319, 322, 25 and 324. For that one T5 return, the example retry counts are `summ_cnt=1` and `slp_cnt=12`. The script prints a review list only. It expects the sample CSV layout, a single physical line per record and Accepted or Rejected statuses. Check the actual filing report before preparing another file.
 
-### Fixture C: 4 Broken T5 XML Files That Pass CRA's Official 2027 XSD (`xmllint --schema T619_T5.xsd`)
+### Fixture C · Four T5 changes that require cross-field checks
 
-Official CRA XSD only validates XML tag structure. All four broken files in `fixtures/t5_xsd_bypass_proof/` pass `xmllint --noout --schema "SchemasEFV-Published - 2027/T619_T5.xsd"` cleanly yet fail CRA filing rules locally:
-
-```bash
+```sh
 node scripts/verify-cra-xml.mjs fixtures/t5_xsd_bypass_proof/
 ```
 
-| File | Synthetic Mutation | CRA `T619_T5.xsd` | `verify-cra-xml.mjs` / CanSlip |
-|---|---|---|---|
-| `fixtures/t5_xsd_bypass_proof/control.xml` | Clean baseline T5 return (`500.00` Box 13) | `PASS` | `PASS` |
-| `fixtures/t5_xsd_bypass_proof/amt.xml` | Box 13 `<tot_cdn_int_amt>` `500.00` -> `900.00` | `PASS` | `FAIL` (`RECONCILE_MISMATCH:tot_cdn_int_amt`) |
-| `fixtures/t5_xsd_bypass_proof/slips.xml` | `<slp_cnt>` `1` -> `2` | `PASS` | `FAIL` (`ERR_SLIP_CNT:2!=1`) |
-| `fixtures/t5_xsd_bypass_proof/summ.xml` | `<T619><summ_cnt>` `1` -> `2` | `PASS` | `FAIL` (`T619_SUMM_CNT_MISMATCH:2!=1`) |
-| `fixtures/t5_xsd_bypass_proof/status.xml` | Slip `<rpt_tcd>` `O` -> `C` while `<T5Summary>` remains `O` | `PASS` | `FAIL` (`T5_CANCEL_SUMMARY_RPT_TCD_INVALID:O` + `WARN T5_161_CANCEL_SUMMARY_CHECK`) |
-
-
-
-Technical schema reference and pre-flight validation checklist for Canada Revenue Agency (CRA) Internet File Transfer (IFT) submissions under **`xmlschm1-27-1`** for Tax Year 2026 information returns filed in 2027.
-
-Target accounting and payroll exports include QuickBooks, Sage 50, Simply Accounting, ADP, Dayforce, Acomba, and legacy ERP XML pipelines migrating off deprecated schema **`1-26-3`** and `lemmcommontypes.xsd`.
-
----
-
-## 1. CRA Schema Cutoff Timeline & Statutory Penalties
-
-### Migration & Filing Deadlines (TY2026 Filed in 2027)
-
-| Date | Milestone | Operational Impact |
+| File | Change from control | Local result |
 |---|---|---|
-| **Dec 22, 2026** | Legacy schema `1-26-3` cutoff | CRA stops accepting the 2026 `T619` envelope and deprecated `lemmcommontypes.xsd` schemas. Legacy `<trnmtr_nbr>` submissions are rejected. |
-| **Jan 11, 2027** | **`xmlschm1-27-1`** activation | CRA Internet File Transfer switches to `xmlschm1-27-1` (`2027 T619` + `simple.xsd` / `complex.xsd`). |
-| **Mar 1, 2027** | Statutory filing deadline | TY2026 `T4`, `T4A`, and `T5` filing deadline (rolled from Sunday, Feb 28, 2027). |
+| `control.xml` | One slip with $500.00 interest | PASS |
+| `amt.xml` | Summary interest increased to $900.00 | FAIL · `RECONCILE_MISMATCH:tot_cdn_int_amt` |
+| `slips.xml` | Two slips declared, one present | FAIL · `ERR_SLIP_CNT:2!=1` |
+| `summ.xml` | Two summaries declared, one present | FAIL · `T619_SUMM_CNT_MISMATCH:2!=1` |
+| `status.xml` | Slip changed to C, summary remains O | FAIL · `T5_CANCEL_SUMMARY_RPT_TCD_INVALID:O` plus a review warning |
 
-### CRA Electronic Filing & Format Penalties (`ITA s. 162(7.02)`)
+For an independent schema check, extract the [CRA schema package](https://www.canada.ca/en/revenue-agency/services/e-services/filing-information-returns-electronically-t4-t5-other-types-returns-overview/filing-information-returns-electronically-t4-t5-other-types-returns-what-you-should-know-before.html) with its included files together. Set `XSD` to the extracted `T619_T5.xsd` path. The XSD and `xmllint` are separate prerequisites for this optional step.
 
-Any filer submitting more than **5 slips** (`>= 6` returns) of a single return type must file electronically. Paper submissions or rejected XML files missing the deadline incur penalties per return type:
-
-| Number of Slips (Per Return Type) | Penalty (`CAD`) |
-|---|---|
-| **6 to 50** | **$125** |
-| **51 to 250** | **$250** |
-| **251 to 500** | **$500** |
-| **501 to 2,500** | **$1,500** |
-| **2,501 or more** | **$2,500** |
-
-Additional CRA assessments under the Income Tax Act:
-- **Late filing (`ITA s. 162(7)`)**: `$100 CAD` flat for 1 to 5 slips; `$5/day` to `$75/day` (up to 100 days) for larger batches, capped between `$500` and `$7,500 CAD`.
-- **Missing or invalid SIN / BN (`ITA s. 162(5)`)**: `$100 CAD` per failure when reasonable effort to obtain the identifier is not documented.
-
-### Browser-Local Tooling & Paid Firm Passes (Optional)
-
-Single-file checks, repaired `xmlschm1-27-1` XML export, and SHA-256 reports remain free at [wisebase.si/canslip/](https://wisebase.si/canslip/) (14-day full refund on paid passes):
-
-| Tier | Included | Price & Checkout |
-|---|---|---|
-| **Single-Season Solo Pass** | Batch exports, field diffs & SIN-masked handoffs (`1` preparer, up to `3` workstations) | [CA$29 / season](https://wisebase.si/canslip/checkout/?tier=season) |
-| **CPA Multi-BN Season** | Unlimited BNs, firm batch audit, diff CSV & SIN-masked SHA-256 handoff (`T5008 2027V2` included) | [US$149 / season](https://wisebase.si/canslip/checkout/?tier=firm) |
-| **Cross-Border CPA Firm Pack** | CanSlip `2027V2` (`T4/T4A/T5/T5008/T5018`) + IBKR ZeroTax Wasm multi-account ACB & FBAR templates | [US$299 / firm](https://wisebase.si/canslip/checkout/?tier=crossborder) |
-| **Async Legacy-CSV Remediation** | Async legacy CSV to `xmlschm1-27-1` mapping & audit (synthetic or SIN-redacted sample only) | [US$590 / engagement](https://wisebase.si/canslip/checkout/?tier=remediation) |
-
----
-
-## 2. XML Envelope Structure & `T619` Transmitter Header
-
-### Root Envelope Rules
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<Submission xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <T619>...</T619>
-  <Return>
-    <T4>...</T4> <!-- Single return type per file: T4 | T4A | T5 | T5018 -->
-  </Return>
-</Submission>
+```sh
+for f in fixtures/t5_xsd_bypass_proof/*.xml; do
+  xmllint --nonet --noout --schema "${XSD:?Set XSD to T619_T5.xsd}" "$f" || exit 1
+done
 ```
 
-- **No mixed return types:** A single `.xml` submission must contain only one slip schema (`T4`, `T4A`, `T5`, or `T5018`).
-- **Multi-employer batches:** Multiple `<Return>` nodes of the same return type are permitted in one file if `BigInt(returns.length) === BigInt(T619.summ_cnt)`.
+Schema validation, fixture checks and CRA acceptance answer different questions. Keep the receipt for any actual submission.
 
-### Required `<T619>` Nodes (`xmlschm1-27-1`)
+## Preflight checklist
 
-| Node / Field | Constraint | Notes |
-|---|---|---|
-| `<TransmitterAccountNumber><bn15>` | 15-char BN | Required for MyBA / Web Access Code (WAC) portal uploads. |
-| `<TransmitterRepID><RepID>` | 1 to 7 uppercase alphanumeric | Required for Represent a Client (RAC) accounting firm uploads. |
-| `<sbmt_ref_id>` | 1 to 8 uppercase alphanumeric | No spaces or hyphens; bound to 2027 IFT confirmation emails. |
-| `<summ_cnt>` | 1 to 6 digits | Must match the count of `<Return>` blocks (`BigInt`). |
-| `<lang_cd>` | `E` or `F` | CRA correspondence language (`E` English, `F` French). |
-| `<TransmitterName><l1_nm>` | `<= 35` chars | Transmitter legal or firm name. |
-| `<TransmitterCountryCode>` | `CAN` or ISO-3166 alpha-3 | Three-letter country code. |
-| `<CNTC>` | Contact block | `cntc_nm`, `cntc_area_cd` (3 digits), `cntc_phn_nbr` (`NNN-NNNN`), `cntc_email_area`. |
+Start with the [CRA IFT reference guide](https://www.canada.ca/en/revenue-agency/services/e-services/filing-information-returns-electronically-t4-t5-other-types-returns-overview/ift-referenceguide.html) and [2027 T619 specification](https://www.canada.ca/en/revenue-agency/services/e-services/filing-information-returns-electronically-t4-t5-other-types-returns-overview/t619-2027.html). CRA lists January 11, 2027 for acceptance of the 2027 T619. Individual form revisions differ.
 
----
+- [ ] Match the transmitter identifier to the filing portal. Check the account or RepID in T619 separately from each filer account.
+- [ ] Check the submission reference (up to eight alphanumeric characters), contact block and language. Count summaries across the submission. Use one return type per file.
+- [ ] Reconcile each return separately. Count its slips and compare filer accounts and summary amounts within that return. Keep cents as integers and reject malformed amounts.
+- [ ] Omit unused optional fields, escape XML text and review original, amended and cancelled statuses. Verify any identifier placeholders against the form instructions.
+- [ ] Validate against the appropriate published XSD. Review form-specific rules, filing dates and portal results separately. This checklist is an engineering aid.
 
-## 3. `BigInt` Integer-Cent Tie-Out Verification (`T4 / T4A / T5 / T5018`)
+### Selected fields checked by the CLI
 
-### Fixed-Point Cents Arithmetic (`1 CAD = 100n`)
+| Form and CRA specification | Slip → summary |
+|---|---|
+| [T4](https://www.canada.ca/en/revenue-agency/services/e-services/filing-information-returns-electronically-t4-t5-other-types-returns-overview/t619-2027/t4-2027.html) · RP | `empt_incamt` → `tot_empt_incamt`, `cpp_cntrb_amt` → `tot_empe_cpp_amt`, `empe_eip_amt` → `tot_empe_eip_amt`, `itx_ddct_amt` → `tot_itx_ddct_amt` |
+| [T4A](https://www.canada.ca/en/revenue-agency/services/e-services/filing-information-returns-electronically-t4-t5-other-types-returns-overview/t619-2027/t4a-2027.html) · RP | `fee_or_oth_srvc_amt` → `rpt_tot_fee_srvc_amt` (Box 048) |
+| [T5](https://www.canada.ca/en/revenue-agency/services/e-services/filing-information-returns-electronically-t4-t5-other-types-returns-overview/t619-2027/t5-2027.html) · RZ | `cdn_int_amt` → `tot_cdn_int_amt`, dividends and tax credits including `actl_elg_dvamt` → `tot_actl_elg_dvamt` |
+| [T5018](https://www.canada.ca/en/revenue-agency/services/e-services/filing-information-returns-electronically-t4-t5-other-types-returns-overview/t619-2027/t5018-2027.html) · RZ | `sbctrcr_amt` → `tot_sbctrcr_amt` |
 
-Never accumulate slip amounts with IEEE-754 floating-point `Number`, which introduces sub-cent drift across large payroll batches. Convert every formatted amount to integer cents (`bigint`) before summing:
+The [verifier](scripts/verify-cra-xml.mjs) lists all checked pairs. It reads older worksheet aliases in the failing examples. T5008, full BN validation, CSV conversion and repair are outside this XML CLI.
+
+### Integer-cent example for extracted fields
 
 ```ts
 export const toCents = (raw: string): bigint => {
@@ -170,91 +124,15 @@ export const verifySummary = (
 };
 ```
 
-### Slip-to-Summary Tie-Out Field Pairs
+## Optional browser tool and paid services
 
-#### `T4` (`RP` Payroll Account)
-Required nodes: `<T4Slip>` (`EMPE_NM[snm,gvn_nm]`, `sin`, `bn`, `cpp_qpp_xmpt_cd`, `ei_xmpt_cd`, `empt_prov_cd`, `empr_dntl_ben_rpt_cd` [Box 45: `1..5`], `rpt_tcd` [`O|A|C`], `T4_AMT`, `OTH_INFO` [includes 2027 Code 96 `elg_prsnl_spprt_wrkr_inc_amt`]) and `<T4Summary>` (`bn`, `EMPR_NM`, `EMPR_ADDR`, `CNTC`, `tx_yr`, `slp_cnt`, `rpt_tcd`, `T4_TAMT`).
+[CanSlip](https://wisebase.si/canslip/) offers free single-file checks, repaired XML export and SHA-256 reports. The paid options are separate from this repository.
 
-| Slip Tag (`T4Slip`) | Summary Tag (`T4Summary`) |
-|---|---|
-| `empt_incamt` | `tot_empt_incamt` |
-| `cpp_cntrb_amt` | `tot_empe_cpp_amt` |
-| `cppe_cntrb_amt` | `tot_empe_cppe_amt` |
-| `empe_eip_amt` | `tot_empe_eip_amt` |
-| `itx_ddct_amt` | `tot_itx_ddct_amt` |
-| `rpp_cntrb_amt` | `tot_rpp_cntrb_amt` |
-| `pens_adj_amt` | `tot_pens_adj_amt` |
+| Tier | Included | Price & Checkout |
+|---|---|---|
+| **Single-Season Solo Pass** | Batch exports, field diffs & SIN-masked handoffs (1 preparer, up to 3 workstations) | [CA$29 / season](https://wisebase.si/canslip/checkout/?tier=season) |
+| **CPA Multi-BN Season** | Unlimited BNs, firm batch audit, diff CSV & SIN-masked SHA-256 handoff (`T5008 2027V2` included) | [US$149 / season](https://wisebase.si/canslip/checkout/?tier=firm) |
+| **Cross-Border CPA Firm Pack** | CanSlip `2027V2` (`T4/T4A/T5/T5008/T5018`) + IBKR ZeroTax Wasm multi-account ACB & FBAR templates | [US$299 / firm](https://wisebase.si/canslip/checkout/?tier=crossborder) |
+| **Async Legacy-CSV Remediation** | Async legacy CSV to `xmlschm1-27-1` mapping & audit (synthetic or SIN-redacted sample only) | [US$590 / engagement](https://wisebase.si/canslip/checkout/?tier=remediation) |
 
-#### `T4A` (`RP` Payroll Account)
-Required nodes: `<T4ASlip>` (`RCPNT_NM` mutually exclusive with `CORP_PTNRP_NM`, `sin`/`rcpnt_bn`, `bn`, `payr_dntl_ben_rpt_cd` [Box 015], `rpt_tcd`, `T4A_AMT`, `OTH_INFO` [max 12 entries per slip, no duplicate codes]) and `<T4ASummary>` (`bn`, `PAYR_NM`, `PAYR_ADDR`, `CNTC`, `tx_yr`, `slp_cnt`, `rpt_tcd`, `T4A_TAMT`).
-
-| Slip Tag (`T4ASlip`) | Summary Tag (`T4ASummary`) |
-|---|---|
-| `pens_spran_amt` | `tot_pens_spran_amt` |
-| `lsp_amt` | `tot_lsp_amt` |
-| `self_empl_cmsn_amt` | `tot_self_empl_cmsn_amt` |
-| `itx_ddct_amt` | `tot_itx_ddct_amt` |
-| `ann_amt` | `tot_ann_amt` |
-| `fee_or_oth_srvc_amt` (Box 048) | `tot_fee_or_oth_srvc_amt` |
-| `Sum(OTH_INFO/*)` | `tot_oth_info_amt` |
-
-#### `T5` (`RZ` Investment / Dividend Account)
-Required nodes: `<T5Slip>` (`RCPNT_NM` mutually exclusive with `BUS_NM`, `sin`/`slp_rcpnt_bn` [2027 supports 9 or 15 chars], `rcpnt_tcd` [`1..5`], `fgn_crcy_ind` [required `CAD` or ISO currency, never empty or `XXX`], `rpt_tcd`, `T5_AMT`) and `<T5Summary>` (`bn`, `FILR_NM`, `FILR_ADDR`, `CNTC`, `tx_yr`, `slp_cnt`, `rpt_tcd`, `T5_TAMT`).
-
-| Slip Tag (`T5Slip`) | Summary Tag (`T5Summary`) |
-|---|---|
-| `actl_dvnd_amt` | `tot_actl_dvnd_amt` |
-| `tx_dvnd_amt` | `tot_tx_dvnd_amt` |
-| `dvnd_tx_cr_amt` | `tot_dvnd_tx_cr_amt` |
-| `cdn_int_amt` | `tot_cdn_int_amt` |
-| `elig_dvnd_amt` | `tot_elig_dvnd_amt` |
-| `tx_elig_dvnd_amt` | `tot_tx_elig_dvnd_amt` |
-| `elig_dvnd_tx_cr_amt` | `tot_elig_dvnd_tx_cr_amt` |
-
-#### `T5018` (`RZ` Contract Payments Account)
-Required nodes: `<T5018Slip>` (`RCPNT_NM` or `CORP_PTNRP_NM`, `sin` [use `000000000` if unavailable], `rcpnt_bn` [use `000000000RC0000` or `000000000RT0000` if unavailable], `rcpnt_tcd`, `bn`, `sbctrcr_amt` [Box 22], `rpt_tcd`) and `<T5018Summary>` (`bn`, `PAYR_NM`, `PAYR_ADDR`, `CNTC`, `PRD_END_DT[dy,mo,yr]`, `slp_cnt` [Box 80], `tot_sbctrcr_amt` [Box 82], `rpt_tcd`).
-
-| Slip Tag (`T5018Slip`) | Summary Tag (`T5018Summary`) |
-|---|---|
-| `sbctrcr_amt` (Box 22) | `tot_sbctrcr_amt` (Box 82) |
-
----
-
-## 4. 9-Digit `SIN` Luhn & 15-Character `BN` (`RP`/`RZ`) Rules
-
-### 9-Digit Social Insurance Number (`SIN`) Validation
-1. Strip whitespace and hyphens, then assert `/^\d{9}$/`.
-2. **Statutory zero placeholder (`000000000`)**: Permit for `T5018` and institutional `T5` recipients; emit a verification warning on `T4` slips to check employee records.
-3. **Leading-digit guards**: Reject non-all-zero values starting with `0` or `8` (commonly a 9-digit BN root entered in the SIN field). Flag values starting with `9` as temporary-resident SINs so work permit expiry dates can be checked.
-4. **Luhn Mod-10 check digit**: Multiply digits `1..9` by weights `[1, 2, 1, 2, 1, 2, 1, 2, 1]`. For any product `> 9`, subtract `9`. Sum all 9 adjusted digits and verify `sum % 10 === 0`.
-
-### 15-Character Business Number (`BN15`) Validation
-1. Match strict uppercase pattern: `/^[178]\d{8}(RP|RZ)(?!0000)\d{4}$/`.
-2. **9-digit BN root**: Must begin with `1`, `7`, or `8` and pass the same Luhn Mod-10 check digit algorithm.
-3. **4-digit account suffix**: Reject `0000` on filer/employer BNs.
-4. **Subcontractor `rcpnt_bn` exception (`T5018` / `T4A`)**: Also allow `RT` / `RC` program codes and statutory zero placeholders matching `000000000(RP|RZ|RT|RC)0000`.
-5. **Return-type program ownership**:
-   - `T4` and `T4A` require program code **`RP`**.
-   - `T5` and `T5018` require program code **`RZ`**.
-   - Every `Slip.bn` within a `<Return>` block must equal `Summary.bn`.
-
----
-
-## 5. Six Breaking `xmlschm1-27-1` Changes (vs `1-26-3`)
-
-- [ ] **1. Required `T619` `sbmt_ref_id` / `lang_cd` and removal of legacy `trnmtr_nbr`:** Legacy tags `<trnmtr_nbr>MM######</trnmtr_nbr>`, `<trnmtr_tcd>`, and `<TRNMTR_ADDR>` are removed from the XSD; leaving them in the XML triggers immediate batch rejection. Migrate to `<TransmitterAccountNumber><bn15>` or `<TransmitterRepID><RepID>`, supply an 8-character alphanumeric `<sbmt_ref_id>` (bound to 2027 IFT confirmation emails), and set `<lang_cd>` (`E` or `F`).
-- [ ] **2. Mandatory omission of zero-value and empty optional tags:** Blank nodes (such as `<addr_l2_txt></addr_l2_txt>` or `<init/>`) and optional monetary fields set to `0.00` cause gateway rejections. Strip empty strings and `0n` optional amount tags recursively during serialization, retaining only `minOccurs="1"` elements.
-- [ ] **3. XML entity escaping (`& < > " '`) and UTF-8 code-point truncation:** Canadian business names frequently contain `&` (such as `A & B Ltd.`) and French accented characters (`É`, `ç`, `à`). Truncate strings by Unicode code point to XSD field limits (`snm <= 20`, `l1_nm <= 30`) before escaping `& < > " '` to `&amp; &lt; &gt; &quot; &apos;`, preventing mid-entity truncation and `CP1252` encoding failures.
-- [ ] **4. Unformatted fixed two-decimal amounts:** Strip `$`, thousand-separator commas, spaces, and French decimal commas (`1 234,50` -> `1234.50`), reject negative values, serialize strictly as `^\d+\.\d{2}$`, and verify max digit lengths (`11` chars for slip boxes, `13` to `15` chars for summary totals).
-- [ ] **5. 2027 required boxes and individual vs entity mutual-exclusion locks:** Block `T4` slips missing Box 45 dental coverage (`1..5`) or carrying out-of-range Code 96 values; block `T4A` / `T5` / `T5018` slips outputting both `<RCPNT_NM>` and `<CORP_PTNRP_NM>` / `<BUS_NM>`; block submissions mixing `Original (O)` and `Amended (A)` slips in the same file.
-- [ ] **6. CRA Code 73 (`No original return to amend`) review guard:** When submitting `Amended (A)` returns (especially T5/T4A), Code 73 triggers a CRA review rather than a schema rejection. Verify the Original (`O`) confirmation receipt for the exact same `BN15`, form type, and tax year — never flip `rpt_tcd` from `A` back to `O` as a workaround.
-
----
-
-## 6. PIPEDA Data Handling & Local Audit Trail
-
-Raw `T4`, `T4A`, `T5`, and `T5018` files contain unmasked employee SINs, home addresses, and compensation totals governed by Canadian **PIPEDA** privacy obligations. Keep parsing, Luhn validation, and `BigInt` tie-outs in browser memory or air-gapped local tooling with zero server transmission, and compute a local `SHA-256` digest (`crypto.subtle.digest("SHA-256", bytes)`) over the serialized UTF-8 `.xml` output alongside `sbmt_ref_id` and `slp_cnt` totals for filing sign-off.
-
-Browser-local zero-upload preflight and validation tool:
-
-[https://wisebase.si/canslip/](https://wisebase.si/canslip/)
+For product support, contact [tools@intellifin.org](mailto:tools@intellifin.org). Use synthetic examples and keep client identifiers out of email.

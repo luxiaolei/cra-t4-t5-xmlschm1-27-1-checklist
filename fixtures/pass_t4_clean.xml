@@ -7,7 +7,7 @@
     <lang_cd>E</lang_cd>
     <TransmitterName><l1_nm>Maple &amp; Oak Logistics Inc.</l1_nm></TransmitterName>
     <TransmitterCountryCode>CAN</TransmitterCountryCode>
-    <CNTC><cntc_nm>Claire Tremblay</cntc_nm><cntc_area_cd>416</cntc_area_cd><cntc_phn_nbr>555-0192</cntc_phn_nbr></CNTC>
+    <CNTC><cntc_nm>Claire Tremblay</cntc_nm><cntc_area_cd>416</cntc_area_cd><cntc_phn_nbr>555-0192</cntc_phn_nbr><cntc_email_area>fixture@example.invalid</cntc_email_area></CNTC>
   </T619>
   <Return>
     <T4>
@@ -20,7 +20,7 @@
         <empt_prov_cd>QC</empt_prov_cd>
         <empr_dntl_ben_rpt_cd>3</empr_dntl_ben_rpt_cd>
         <rpt_tcd>O</rpt_tcd>
-        <T4_AMT><empt_incamt>68500.50</empt_incamt><cpp_cntrb_amt>3867.50</cpp_cntrb_amt><empe_eip_amt>1049.12</empe_eip_amt><itx_ddct_amt>14210.00</itx_ddct_amt></T4_AMT>
+        <T4_AMT><empt_incamt>68500.50</empt_incamt><cpp_cntrb_amt>3867.50</cpp_cntrb_amt><empe_eip_amt>890.50</empe_eip_amt><itx_ddct_amt>14210.00</itx_ddct_amt></T4_AMT>
       </T4Slip>
       <T4Slip>
         <EMPE_NM><snm>Singh</snm><gvn_nm>Amrit</gvn_nm></EMPE_NM>
@@ -41,7 +41,7 @@
         <tx_yr>2026</tx_yr>
         <slp_cnt>2</slp_cnt>
         <rpt_tcd>O</rpt_tcd>
-        <T4_TAMT><tot_empt_incamt>120500.50</tot_empt_incamt><tot_empe_cpp_amt>6777.50</tot_empe_cpp_amt><tot_empe_eip_amt>1912.32</tot_empe_eip_amt><tot_itx_ddct_amt>24010.00</tot_itx_ddct_amt></T4_TAMT>
+        <T4_TAMT><tot_empt_incamt>120500.50</tot_empt_incamt><tot_empe_cpp_amt>6777.50</tot_empe_cpp_amt><tot_empe_eip_amt>1753.70</tot_empe_eip_amt><tot_itx_ddct_amt>24010.00</tot_itx_ddct_amt></T4_TAMT>
       </T4Summary>
     </T4>
   </Return>

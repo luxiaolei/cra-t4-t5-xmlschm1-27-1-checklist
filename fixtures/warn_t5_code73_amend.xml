@@ -7,7 +7,7 @@
     <lang_cd>E</lang_cd>
     <TransmitterName><l1_nm>St Lawrence Holdings</l1_nm></TransmitterName>
     <TransmitterCountryCode>CAN</TransmitterCountryCode>
-    <CNTC><cntc_nm>Claire Tremblay</cntc_nm><cntc_area_cd>416</cntc_area_cd><cntc_phn_nbr>555-0192</cntc_phn_nbr></CNTC>
+    <CNTC><cntc_nm>Claire Tremblay</cntc_nm><cntc_area_cd>416</cntc_area_cd><cntc_phn_nbr>555-0192</cntc_phn_nbr><cntc_email_area>fixture@example.invalid</cntc_email_area></CNTC>
   </T619>
   <Return>
     <T5>
@@ -19,7 +19,7 @@
         <rcpnt_tcd>3</rcpnt_tcd>
         <rpt_tcd>A</rpt_tcd>
         <fgn_crcy_ind>CAD</fgn_crcy_ind>
-        <T5_AMT><elig_dvnd_amt>12000.00</elig_dvnd_amt><tx_elig_dvnd_amt>16560.00</tx_elig_dvnd_amt><elig_dvnd_tx_cr_amt>2487.31</elig_dvnd_tx_cr_amt></T5_AMT>
+        <T5_AMT><actl_elg_dvamt>12000.00</actl_elg_dvamt></T5_AMT>
       </T5Slip>
       <T5Summary>
         <bn>123456782RZ0001</bn>
@@ -29,7 +29,7 @@
         <tx_yr>2026</tx_yr>
         <slp_cnt>1</slp_cnt>
         <rpt_tcd>A</rpt_tcd>
-        <T5_TAMT><tot_elig_dvnd_amt>12000.00</tot_elig_dvnd_amt><tot_tx_elig_dvnd_amt>16560.00</tot_tx_elig_dvnd_amt><tot_elig_dvnd_tx_cr_amt>2487.31</elig_dvnd_tx_cr_amt></T5_TAMT>
+        <T5_TAMT><tot_actl_elg_dvamt>12000.00</tot_actl_elg_dvamt></T5_TAMT>
       </T5Summary>
     </T5>
   </Return>
